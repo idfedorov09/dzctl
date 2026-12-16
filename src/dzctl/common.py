@@ -63,7 +63,7 @@ def resolve_gradle_wrapper(project_dir: Path) -> list[str]:
 
 
 def gradle_command(project_dir: Path, *args: str) -> list[str]:
-    extra_args = shlex.split(os.environ.get("DZSC_GRADLE_ARGS", ""))
+    extra_args = shlex.split(os.environ.get("DZCTL_GRADLE_ARGS", ""))
     return [*resolve_gradle_wrapper(project_dir), *extra_args, *args]
 
 

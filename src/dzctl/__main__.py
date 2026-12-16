@@ -1,4 +1,4 @@
-from dzsc.cli import main
+from dzctl.cli import main
 
 
 if __name__ == "__main__":

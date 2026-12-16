@@ -7,7 +7,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-BRIDGE = ROOT / "src/dzsc/static/agent-runtime/java/pro/doczilla/dzsc/agent/DzscAgentBridge.java"
+BRIDGE = ROOT / "src/dzctl/static/agent-runtime/java/pro/doczilla/dzsc/agent/DzscAgentBridge.java"
 
 
 @unittest.skipUnless(shutil.which("javac") and shutil.which("java"), "JDK is required")
@@ -55,7 +55,7 @@ public class ArchiveTest {
     }
 }
 """ % source[start:end]
-        with tempfile.TemporaryDirectory(prefix="dzsc-archive-test-") as directory:
+        with tempfile.TemporaryDirectory(prefix="dzctl-archive-test-") as directory:
             path = Path(directory)
             java_file = path / "ArchiveTest.java"
             java_file.write_text(harness, encoding="utf-8")

@@ -1,20 +1,22 @@
-# dzsc
+# dzctl
 
-`dzsc` — Python CLI-инструмент из этого репозитория для one-shot автоматизации debug-стадий в проектах Doczilla (`*.clm` и другие Gradle-проекты).
+`dzctl` — Python CLI-инструмент из этого репозитория для one-shot автоматизации debug-стадий в проектах Doczilla (`*.clm` и другие Gradle-проекты).
 
 Репозиторий:
-- Локальный путь: `/Users/idfedorov09/my_prog/work_folder/doczilla/scripts`
-- Remote: `git@github.com:idfedorov09/dzsc.git`
+- Локальный путь: `/opt/cxr-dev/dzctl`
+- Remote: `https://github.com/idfedorov09/dzctl.git`
 
 ## Что делает инструмент
 
-`dzsc` запускает упорядоченный pipeline стадий для целевого Doczilla-проекта.
+`dzctl` запускает упорядоченный pipeline стадий для целевого Doczilla-проекта.
 
 Встроенные стадии:
 - `dz_source_maps`: запускает `generateDebugJsSourceMap` через временный Gradle hook.
 - `inject_agentation`: собирает/инжектит agentation overlay в debug HTML.
 - `remove_agentation`: удаляет managed-snippet из debug HTML и директорию overlay.
 - `agentation_status`: показывает текущий статус (hooks/snippet/bundle).
+- `inject_jit_agent_runtime`: собирает/устанавливает серверный JIT-мост для выполнения BL-кода в живом Doczilla.
+- `jit_agent_runtime_status`: показывает статус артефактов JIT agent runtime.
 - `schema_list`: показывает локальные docker-compose Postgres-схемы и Doczilla-метаданные.
 - `schema_current`: показывает текущую runtime-схему Doczilla из живой JVM.
 - `schema_switch`: переключает живую Doczilla JVM на другую Postgres-схему через временный attach hook.
@@ -22,7 +24,7 @@
 ## One-shot контракт
 
 Временная интеграция всегда временная:
-- временные payload-файлы создаются в `<project>/.dzsc/run/<run-id>/...`;
+- временные payload-файлы создаются в `<project>/.dzctl/run/<run-id>/...`;
 - временный managed block в `build.gradle` откатывается после стадии;
 - временные директории run очищаются при выходе (в том числе при ошибках).
 
@@ -42,7 +44,7 @@ cd /Users/idfedorov09/my_prog/work_folder/doczilla/scripts
 uv tool install --editable --force .
 ```
 
-Эта команда ставит бинарь `dzsc` (обычно в `~/.local/bin/dzsc`).
+Эта команда ставит бинарь `dzctl` (обычно в `~/.local/bin/dzctl`).
 
 ### Переустановка после изменений зависимостей/entrypoint
 
@@ -51,20 +53,20 @@ cd /Users/idfedorov09/my_prog/work_folder/doczilla/scripts
 uv tool install --editable --force .
 ```
 
-Если менялся только код в `src/dzsc/*`, editable-установка обычно подхватывает изменения сразу.
+Если менялся только код в `src/dzctl/*`, editable-установка обычно подхватывает изменения сразу.
 
 ## Использование
 
 ### Показать доступные стадии
 
 ```bash
-dzsc stages list
+dzctl stages list
 ```
 
 ### Запуск pipeline (строгий синтаксис `-stage`)
 
 ```bash
-dzsc --project /path/to/pro.doczilla.clm \
+dzctl --project /path/to/pro.doczilla.clm \
   -stage dz_source_maps \
   -stage inject_agentation
 ```
@@ -72,12 +74,12 @@ dzsc --project /path/to/pro.doczilla.clm \
 Если вы уже в корне проекта:
 
 ```bash
-dzsc -stage dz_source_maps -stage inject_agentation
+dzctl -stage dz_source_maps -stage inject_agentation
 ```
 
 ## Опции CLI
 
-Глобальные опции (`dzsc run ...` или shorthand с `-stage`):
+Глобальные опции (`dzctl run ...` или shorthand с `-stage`):
 - `--project <dir>`: корень целевого проекта (по умолчанию текущая директория);
 - `--python <path>`: путь к Python-интерпретатору;
 - `--verbose`: подробный режим.
@@ -92,7 +94,7 @@ Stage-local опции:
 Пример:
 
 ```bash
-dzsc --project /path/to/pro.doczilla.clm \
+dzctl --project /path/to/pro.doczilla.clm \
   -stage dz_source_maps \
   --sourcemap-config /path/to/frontend_debug_sourcemap.yml \
   --concat-source-root src/main/js \
@@ -118,7 +120,7 @@ dzsc --project /path/to/pro.doczilla.clm \
 Пример:
 
 ```bash
-dzsc --project /path/to/pro.doczilla.clm -stage schema_list
+dzctl --project /path/to/pro.doczilla.clm -stage schema_list
 ```
 
 `last activity` считается как максимум из последнего изменения данных (`CreatedAt`/`ModifiedAt`) и mtime security-log. Read-only использование из Postgres без дополнительной телеметрии не видно.
@@ -130,7 +132,7 @@ dzsc --project /path/to/pro.doczilla.clm -stage schema_list
 Пример:
 
 ```bash
-dzsc --project /path/to/pro.doczilla.clm -stage schema_current
+dzctl --project /path/to/pro.doczilla.clm -stage schema_current
 ```
 
 ### `schema_switch`
@@ -143,24 +145,25 @@ dzsc --project /path/to/pro.doczilla.clm -stage schema_current
 Пример:
 
 ```bash
-dzsc --project /path/to/pro.doczilla.clm -stage schema_switch --schema public --yes
+dzctl --project /path/to/pro.doczilla.clm -stage schema_switch --schema public --yes
 ```
 
-`schema_switch` компилирует временный Java attach payload внутри контейнера `doczilla`, меняет `ServerConfig.databaseSchema` и system property в живой JVM, чистит сессии/websocket state/DB connections и перезапускает scheduler для новой схемы. Файлы payload создаются в `.dzsc/run/<run-id>` и `/tmp` контейнера только на время команды.
+`schema_switch` компилирует временный Java attach payload внутри контейнера `doczilla`, меняет `ServerConfig.databaseSchema` и system property в живой JVM, чистит сессии/websocket state/DB connections и перезапускает scheduler для новой схемы. Файлы payload создаются в `.dzctl/run/<run-id>` и `/tmp` контейнера только на время команды.
 
 ## Текущие static payload-файлы
 
 Шаблоны payload хранятся в package static resources:
-- `src/dzsc/static/gradle/z8-debug-sourcemaps.gradle`
-- `src/dzsc/static/gradle/agentation-debug-overlay.gradle`
-- `src/dzsc/static/config/frontend_debug_sourcemap.yml`
+- `src/dzctl/static/gradle/z8-debug-sourcemaps.gradle`
+- `src/dzctl/static/gradle/agentation-debug-overlay.gradle`
+- `src/dzctl/static/gradle/jit-agent-runtime.gradle`
+- `src/dzctl/static/config/frontend_debug_sourcemap.yml`
 
 ## Как добавить свою stage-логику
 
 ### 1. Создать модуль стадии
 
 Добавьте файл, например:
-- `src/dzsc/stages_custom.py`
+- `src/dzctl/stages_custom.py`
 
 Функция стадии:
 - `def my_stage(ctx: StageRunContext) -> int: ...`
@@ -169,25 +172,25 @@ dzsc --project /path/to/pro.doczilla.clm -stage schema_switch --schema public --
 - `@stage("my_stage_id", "Описание", aliases=(...))`
 
 Ориентиры:
-- `src/dzsc/stages_frontend.py`
-- `src/dzsc/stages_agentation.py`
+- `src/dzctl/stages_frontend.py`
+- `src/dzctl/stages_agentation.py`
 
 ### 2. Зарегистрировать стадию в registry
 
 Измените:
-- `src/dzsc/builtin.py`
+- `src/dzctl/builtin.py`
 
 Добавьте stage-объект в `StageRegistry([...])`.
 
 ### 3. Добавить stage-local CLI-опции (опционально)
 
 Измените:
-- `src/dzsc/cli.py`
+- `src/dzctl/cli.py`
 
 Добавьте опции вашей стадии в `STAGE_OPTION_MAP` (маппинг `--опция` -> поле контекста).
 
 Если нужны новые поля контекста, расширьте:
-- `src/dzsc/sdk.py` (`StageRunContext`)
+- `src/dzctl/sdk.py` (`StageRunContext`)
 
 ### 4. Сохранять one-shot поведение
 
@@ -196,7 +199,7 @@ dzsc --project /path/to/pro.doczilla.clm -stage schema_switch --schema public --
 - применить временные изменения;
 - выполнить задачу;
 - восстановить baseline в `finally`;
-- удалить временные каталоги в `.dzsc/run/...`.
+- удалить временные каталоги в `.dzctl/run/...`.
 
 ## Важно
 

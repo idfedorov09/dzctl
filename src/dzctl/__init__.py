@@ -1,4 +1,4 @@
-"""dzsc: Doczilla stage controller."""
+"""dzctl: Doczilla stage controller."""
 
 __all__ = ["__version__"]
 

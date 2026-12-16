@@ -6,9 +6,9 @@ from pathlib import Path
 
 import rich_click as click
 
-from dzsc.builtin import build_registry
-from dzsc.common import default_python_bin
-from dzsc.sdk import StageInvocation, StageRunContext
+from dzctl.builtin import build_registry
+from dzctl.common import default_python_bin
+from dzctl.sdk import StageInvocation, StageRunContext
 
 
 STAGE_MARKERS = {"-stage", "--stage"}
@@ -86,7 +86,7 @@ def _completion(ctx: click.Context, param: click.Parameter, incomplete: str) -> 
 
 def _parse_pipeline_tokens(tokens: tuple[str, ...]) -> list[StageInvocation]:
     if not tokens:
-        raise click.UsageError("No stages specified. Use: dzsc run -stage <id> [-opt value] -stage <id> ...")
+        raise click.UsageError("No stages specified. Use: dzctl run -stage <id> [-opt value] -stage <id> ...")
     if not any(token in STAGE_MARKERS for token in tokens):
         raise click.UsageError("Pipeline must use '-stage <id>' blocks.")
 
@@ -222,7 +222,7 @@ def run_command(project_dir: Path, python_bin: str, verbose: bool, pipeline_toke
     """Run pipeline with strict stage blocks.
 
     Example:
-      dzsc run -stage dz_source_maps --sourcemap-config ./cfg.yml -stage inject_agentation --debug-path ./target/web/debug.html
+      dzctl run -stage dz_source_maps --sourcemap-config ./cfg.yml -stage inject_agentation --debug-path ./target/web/debug.html
     """
     invocations = _parse_pipeline_tokens(pipeline_tokens)
     base_ctx = StageRunContext(
@@ -259,7 +259,7 @@ def main(argv: list[str] | None = None) -> int:
     args = list(sys.argv[1:] if argv is None else argv)
     args = _rewrite_root_shortcut(args)
     try:
-        cli.main(args=args, prog_name="dzsc", standalone_mode=False)
+        cli.main(args=args, prog_name="dzctl", standalone_mode=False)
         return 0
     except click.ClickException as exc:
         exc.show()

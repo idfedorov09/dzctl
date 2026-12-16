@@ -7,9 +7,9 @@ import subprocess
 import uuid
 from pathlib import Path
 
-from dzsc.common import detect_newline, ensure_project_dir, gradle_command, rmdir_if_empty
-from dzsc.payloads import payload_bytes, payload_text
-from dzsc.sdk import StageRunContext, stage
+from dzctl.common import detect_newline, ensure_project_dir, gradle_command, rmdir_if_empty
+from dzctl.payloads import payload_bytes, payload_text
+from dzctl.sdk import StageRunContext, stage
 
 
 MANAGED_START_MARKER = "// >>> z8-debug-sourcemaps (managed)"
@@ -134,7 +134,7 @@ def run_dz_source_maps(ctx: StageRunContext) -> int:
     )
 
     baseline_build = _remove_managed_block(build_gradle.read_bytes())
-    run_dir = project_dir / ".dzsc" / "run" / f"dz-source-maps-{uuid.uuid4().hex[:8]}"
+    run_dir = project_dir / ".dzctl" / "run" / f"dz-source-maps-{uuid.uuid4().hex[:8]}"
     payload_target = run_dir / "gradle" / "z8-debug-sourcemaps.gradle"
 
     try:
@@ -152,8 +152,8 @@ def run_dz_source_maps(ctx: StageRunContext) -> int:
     finally:
         build_gradle.write_bytes(baseline_build)
         shutil.rmtree(run_dir, ignore_errors=True)
-        rmdir_if_empty(project_dir / ".dzsc" / "run")
-        rmdir_if_empty(project_dir / ".dzsc")
+        rmdir_if_empty(project_dir / ".dzctl" / "run")
+        rmdir_if_empty(project_dir / ".dzctl")
 
 
 DZ_SOURCE_MAPS_STAGE = stage(

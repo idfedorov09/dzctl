@@ -10,8 +10,8 @@ import subprocess
 import textwrap
 import uuid
 
-from dzsc.common import ensure_project_dir, rmdir_if_empty
-from dzsc.sdk import StageRunContext, stage
+from dzctl.common import ensure_project_dir, rmdir_if_empty
+from dzctl.sdk import StageRunContext, stage
 
 
 DOCZILLA_EMPTY_DATE_MS = -62135769600000
@@ -352,9 +352,9 @@ def _parse_agent_result(raw: str) -> dict[str, str]:
 
 def _run_switch_hook(ctx: StageRunContext, compose: ComposeContext, schema: str, pid: str) -> dict[str, str]:
     run_id = f"schema-switch-{uuid.uuid4().hex[:8]}"
-    run_dir = ctx.project_dir / ".dzsc" / "run" / run_id
+    run_dir = ctx.project_dir / ".dzctl" / "run" / run_id
     source_dir = run_dir / "java"
-    container_dir = f"/tmp/dzsc-{run_id}"
+    container_dir = f"/tmp/dzctl-{run_id}"
     result_path = f"{container_dir}/result.properties"
 
     try:
@@ -390,8 +390,8 @@ def _run_switch_hook(ctx: StageRunContext, compose: ComposeContext, schema: str,
             check=False,
         )
         shutil.rmtree(run_dir, ignore_errors=True)
-        rmdir_if_empty(ctx.project_dir / ".dzsc" / "run")
-        rmdir_if_empty(ctx.project_dir / ".dzsc")
+        rmdir_if_empty(ctx.project_dir / ".dzctl" / "run")
+        rmdir_if_empty(ctx.project_dir / ".dzctl")
 
 
 def _require_doczilla_schema(compose: ComposeContext, schema: str) -> None:

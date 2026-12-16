@@ -19,9 +19,9 @@ def _payload_resource(name: str) -> Traversable:
         rel = _PAYLOADS[name]
     except KeyError as exc:
         raise KeyError(f"unknown payload: {name}") from exc
-    resource = files("dzsc").joinpath(rel)
+    resource = files("dzctl").joinpath(rel)
     if not resource.is_file():
-        raise SystemExit(f"required payload resource not found: dzsc/{rel}")
+        raise SystemExit(f"required payload resource not found: dzctl/{rel}")
     return resource
 
 
@@ -34,9 +34,9 @@ def payload_text(name: str) -> str:
 
 
 def copy_payload_tree(name: str, target: Path) -> None:
-    resource = files("dzsc").joinpath(f"static/{name}")
+    resource = files("dzctl").joinpath(f"static/{name}")
     if not resource.is_dir():
-        raise SystemExit(f"required payload directory not found: dzsc/static/{name}")
+        raise SystemExit(f"required payload directory not found: dzctl/static/{name}")
     if target.exists():
         shutil.rmtree(target)
     shutil.copytree(resource, target)

@@ -6,13 +6,13 @@ import shutil
 import uuid
 from pathlib import Path
 
-from dzsc.common import detect_newline, ensure_project_dir, rmdir_if_empty, run_gradle_task
-from dzsc.payloads import payload_text
-from dzsc.sdk import StageRunContext, stage
+from dzctl.common import detect_newline, ensure_project_dir, rmdir_if_empty, run_gradle_task
+from dzctl.payloads import payload_text
+from dzctl.sdk import StageRunContext, stage
 
 
-BUILD_MARKER_START = "// >>> dzsc-agentation-debug (managed)"
-BUILD_MARKER_END = "// <<< dzsc-agentation-debug (managed)"
+BUILD_MARKER_START = "// >>> dzctl-agentation-debug (managed)"
+BUILD_MARKER_END = "// <<< dzctl-agentation-debug (managed)"
 PROJECT_AGENTATION_HOOK_MARKER = "AGENTATION_GRADLE_HOOK_BEGIN"
 
 DEBUG_MARKER_BEGIN = "AGENTATION_DEBUG_HTML_BEGIN"
@@ -164,7 +164,7 @@ def inject_agentation(ctx: StageRunContext) -> int:
     if "AGENTATION_GRADLE_HOOK_BEGIN" not in payload:
         raise SystemExit("invalid agentation payload: AGENTATION_GRADLE_HOOK_BEGIN marker is missing")
 
-    run_dir = project_dir / ".dzsc" / "run" / f"agentation-{uuid.uuid4().hex[:8]}"
+    run_dir = project_dir / ".dzctl" / "run" / f"agentation-{uuid.uuid4().hex[:8]}"
     payload_target = run_dir / "gradle" / "agentation-debug-overlay.gradle"
 
     try:
@@ -180,8 +180,8 @@ def inject_agentation(ctx: StageRunContext) -> int:
     finally:
         build_gradle.write_bytes(build_baseline)
         shutil.rmtree(run_dir, ignore_errors=True)
-        rmdir_if_empty(project_dir / ".dzsc" / "run")
-        rmdir_if_empty(project_dir / ".dzsc")
+        rmdir_if_empty(project_dir / ".dzctl" / "run")
+        rmdir_if_empty(project_dir / ".dzctl")
 
 
 def remove_agentation(ctx: StageRunContext) -> int:
