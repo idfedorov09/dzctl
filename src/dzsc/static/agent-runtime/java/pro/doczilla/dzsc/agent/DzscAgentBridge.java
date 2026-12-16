@@ -233,13 +233,13 @@ public class DzscAgentBridge extends OBJECT {
 		Arrays.sort(files, Comparator.comparing(File::getName));
 		boolean hasLang = false;
 		for(File file : files) {
-			if(file.getName().startsWith("org.zenframework.z8.lang-") && file.getName().endsWith(".zip"))
+			if(file.getName().startsWith("org.zenframework.z8.lang-") && (file.getName().endsWith(".blar") || file.getName().endsWith(".zip")))
 				hasLang = true;
 			if("z8.zip".equals(file.getName()))
 				throw new RuntimeException("z8.zip must not be placed into dzsc-agent/dependencies");
 		}
 		if(!hasLang)
-			throw new RuntimeException("org.zenframework.z8.lang zip not found in " + dependencies.getAbsolutePath());
+			throw new RuntimeException("org.zenframework.z8.lang BL archive (.blar or .zip) not found in " + dependencies.getAbsolutePath());
 		return files;
 	}
 

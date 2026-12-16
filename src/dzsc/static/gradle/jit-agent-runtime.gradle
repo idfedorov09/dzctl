@@ -20,8 +20,20 @@ sourceSets {
 	}
 }
 
+configurations {
+	dzscAgentRuntimeLang {
+		canBeResolved = true
+		canBeConsumed = false
+		transitive = false
+		attributes {
+			attribute(LibraryElements.LIBRARY_ELEMENTS_ATTRIBUTE, objects.named(LibraryElements, 'bl'))
+		}
+	}
+}
+
 dependencies {
 	compile "org.zenframework.z8:org.zenframework.z8.compiler"
+	dzscAgentRuntimeLang "org.zenframework.z8:org.zenframework.z8.lang"
 }
 
 def dzscAgentRuntimeModules = [
@@ -50,16 +62,12 @@ task dzscAgentRuntimeGenerateResources(type: Copy) {
 compileJava.dependsOn dzscAgentRuntimeGenerateSources
 processResources.dependsOn dzscAgentRuntimeGenerateResources
 
-task dzscAgentRuntimeCopyDependencies(type: Copy) {
+task dzscAgentRuntimeCopyDependencies(type: Sync) {
 	group = 'Build'
 	description = 'Copies isolated BL dependencies for dzsc JIT agent runtime'
 
 	into dzscAgentRuntimeConfig.dependenciesDir
 	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-
-	def langTask = tasks.findByPath(':org.zenframework.z8:org.zenframework.z8.lang:assembleBlartifact')
-	if(langTask != null)
-		dependsOn langTask
 
 	dzscAgentRuntimeModules.each { String moduleName ->
 		def moduleTask = tasks.findByPath(":${moduleName}:assembleBlartifact")
@@ -67,8 +75,8 @@ task dzscAgentRuntimeCopyDependencies(type: Copy) {
 			dependsOn moduleTask
 	}
 
-	from("${rootProject.projectDir}/org.zenframework.z8/org.zenframework.z8.lang/target/libs") {
-		include 'org.zenframework.z8.lang-*.zip'
+	from(configurations.dzscAgentRuntimeLang) {
+		include 'org.zenframework.z8.lang-*.blar', 'org.zenframework.z8.lang-*.zip'
 	}
 
 	dzscAgentRuntimeModules.each { String moduleName ->
